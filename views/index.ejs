@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>cgBrowser</title>
+    <title>EduLibrary</title>
 
     <script src="/scram/scramjet.js"></script>
     <script src="/controller/controller.api.js"></script>
@@ -462,7 +462,7 @@
         }
 
         function resetSiteData() {
-            if (confirm("Reset all settings, custom apps, tabs, and site data?")) {
+            if (confirm("Clear all preferences, saved resources, workspaces, and session data?")) {
                 localStorage.clear();
                 if ('serviceWorker' in navigator) {
                     navigator.serviceWorker.getRegistrations().then(registrations => {
@@ -499,12 +499,12 @@
 
                 const titleSpan = document.createElement('span');
                 titleSpan.className = 'cg-tab-title';
-                titleSpan.textContent = tab.title || 'New Tab';
+                titleSpan.textContent = tab.title || 'Library Home';
 
                 const closeBtn = document.createElement('button');
                 closeBtn.type = 'button';
                 closeBtn.className = 'cg-tab-close';
-                closeBtn.setAttribute('aria-label', 'Close tab');
+                closeBtn.setAttribute('aria-label', 'Close workspace');
                 closeBtn.textContent = '×';
                 closeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -668,10 +668,10 @@
     </script>
 </head>
 <body>
-    <!-- iOS Glass Tab Bar -->
-    <nav class="cg-tab-bar-wrap" aria-label="Browser tabs">
+    <!-- iOS Glass Workspace Bar -->
+    <nav class="cg-tab-bar-wrap" aria-label="Study workspaces">
         <div class="cg-tabs-scroll" id="cg-tabs-scroll" role="tablist"></div>
-        <button type="button" id="cg-new-tab-btn" class="ios-glass-btn cg-tab-action-btn" title="New Tab" aria-label="New Tab">
+        <button type="button" id="cg-new-tab-btn" class="ios-glass-btn cg-tab-action-btn" title="New Workspace" aria-label="New Workspace">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
                 <path d="M12 5v14M5 12h14"/>
             </svg>
@@ -685,8 +685,8 @@
     </nav>
 
     <main class="cg-hero-stage">
-        <h1 class="cg-brand-title" aria-label="cgBrowser">
-            <span class="cg-brand-letter is-prefix" style="--i:0">c</span><span class="cg-brand-letter is-prefix" style="--i:1">g</span><span class="cg-brand-letter" style="--i:2">B</span><span class="cg-brand-letter" style="--i:3">r</span><span class="cg-brand-letter" style="--i:4">o</span><span class="cg-brand-letter" style="--i:5">w</span><span class="cg-brand-letter" style="--i:6">s</span><span class="cg-brand-letter" style="--i:7">e</span><span class="cg-brand-letter" style="--i:8">r</span>
+        <h1 class="cg-brand-title" aria-label="EduLibrary">
+            <span class="cg-brand-letter is-prefix" style="--i:0">E</span><span class="cg-brand-letter is-prefix" style="--i:1">d</span><span class="cg-brand-letter is-prefix" style="--i:2">u</span><span class="cg-brand-letter" style="--i:3">L</span><span class="cg-brand-letter" style="--i:4">i</span><span class="cg-brand-letter" style="--i:5">b</span><span class="cg-brand-letter" style="--i:6">r</span><span class="cg-brand-letter" style="--i:7">a</span><span class="cg-brand-letter" style="--i:8">r</span><span class="cg-brand-letter" style="--i:9">y</span>
         </h1>
 
         <div class="search-container">
@@ -694,8 +694,8 @@
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.3-4.3"/>
             </svg>
-            <input type="text" class="search-input" placeholder="Search or enter website address..." aria-label="Search or enter website address">
-            <button type="button" class="search-button ios-glass-btn" aria-label="Go">
+            <input type="text" class="search-input" placeholder="Search library catalog, articles, or resources..." aria-label="Search library catalog, articles, or resources">
+            <button type="button" class="search-button ios-glass-btn" aria-label="Search">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12h14"/>
                     <path d="m12 5 7 7-7 7"/>
@@ -704,36 +704,36 @@
         </div>
 
         <div class="app-buttons">
-            <a href="#" class="app-button ios-glass-btn" style="--idx:0" title="Discord" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://discord.com'; document.querySelector('.search-button').click();">
-                <img src="/assets/svg/discord.svg" alt="Discord">
+            <a href="#" class="app-button ios-glass-btn" style="--idx:0" title="Study Group" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://discord.com'; document.querySelector('.search-button').click();">
+                <img src="/assets/svg/discord.svg" alt="Study Group">
             </a>
-            <a href="#" class="app-button ios-glass-btn" style="--idx:1" title="GeForce NOW" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://play.geforcenow.com'; document.querySelector('.search-button').click();">
-                <img src="/assets/svg/geforcenow.svg" alt="Geforcenow">
+            <a href="#" class="app-button ios-glass-btn" style="--idx:1" title="Interactive Lab" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://play.geforcenow.com'; document.querySelector('.search-button').click();">
+                <img src="/assets/svg/geforcenow.svg" alt="Interactive Lab">
             </a>
-            <a href="#" class="app-button ios-glass-btn" style="--idx:2" title="YouTube" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://youtube.com'; document.querySelector('.search-button').click();">
-                <img src="/assets/svg/youtube.svg" alt="Youtube">
+            <a href="#" class="app-button ios-glass-btn" style="--idx:2" title="Video Lectures" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://youtube.com'; document.querySelector('.search-button').click();">
+                <img src="/assets/svg/youtube.svg" alt="Video Lectures">
             </a>
-            <a href="#" class="app-button ios-glass-btn" style="--idx:3" title="Spotify" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://spotify.com'; document.querySelector('.search-button').click();">
-                <img src="/assets/svg/spotify.svg" alt="Spotify">
+            <a href="#" class="app-button ios-glass-btn" style="--idx:3" title="Audio Library" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://spotify.com'; document.querySelector('.search-button').click();">
+                <img src="/assets/svg/spotify.svg" alt="Audio Library">
             </a>
-            <a href="#" class="app-button ios-glass-btn" style="--idx:4" title="X" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://x.com'; document.querySelector('.search-button').click();">
-                <img src="/assets/svg/x.svg" alt="Twitter/X">
+            <a href="#" class="app-button ios-glass-btn" style="--idx:4" title="Academic Feed" onclick="event.preventDefault(); document.querySelector('.search-input').value = 'https://x.com'; document.querySelector('.search-button').click();">
+                <img src="/assets/svg/x.svg" alt="Academic Feed">
             </a>
-            <a href="#" class="app-button ios-glass-btn" id="add-app-button" style="--idx:5" title="Add Shortcut" aria-label="Add App">
-                <img src="/assets/svg/plus.svg" alt="Add App">
+            <a href="#" class="app-button ios-glass-btn" id="add-app-button" style="--idx:5" title="Add Resource" aria-label="Add Resource">
+                <img src="/assets/svg/plus.svg" alt="Add Resource">
             </a>
         </div>
 
         <div id="add-app-modal">
             <div class="add-app-dialog ios-glass-panel">
-                <h2>Add Shortcut</h2>
+                <h2>Add Library Resource</h2>
                 <div class="add-app-field">
-                    <label for="app-name">App Name</label>
-                    <input type="text" id="app-name" placeholder="e.g. GitHub">
+                    <label for="app-name">Resource Title</label>
+                    <input type="text" id="app-name" placeholder="e.g. Khan Academy">
                 </div>
                 <div class="add-app-field">
-                    <label for="app-url">App URL</label>
-                    <input type="text" id="app-url" placeholder="https://github.com">
+                    <label for="app-url">Resource Link</label>
+                    <input type="text" id="app-url" placeholder="https://khanacademy.org">
                 </div>
                 <div class="add-app-actions">
                     <button type="button" id="add-app-cancel" class="ios-glass-btn">Cancel</button>
@@ -743,7 +743,7 @@
         </div>
     </main>
 
-    <button type="button" class="reset-button ios-glass-btn" onclick="resetSiteData()">Reset Site Data</button>
-    <a href="#" class="venusFooter">cgBrowser</a>
+    <button type="button" class="reset-button ios-glass-btn" onclick="resetSiteData()">Clear Study Session</button>
+    <a href="#" class="venusFooter">EduLibrary</a>
 </body>
 </html>

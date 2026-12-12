@@ -9,7 +9,7 @@
     <script src="/uv/uv.config.js"></script>
     <script src="/scram/scramjet.js"></script>
     <script src="/controller/controller.api.js"></script>
-    <title>cgBrowser</title>
+    <title>EduLibrary</title>
 
     <%- include('parts/ios-theme') %>
 
@@ -170,9 +170,9 @@
 <body>
     <header class="cg-browser-chrome">
         <div class="cg-chrome-tabs-row">
-            <span class="cg-brand-mini">cgBrowser</span>
+            <span class="cg-brand-mini">EduLibrary</span>
             <div class="cg-tabs-scroll" id="cg-tabs-scroll" role="tablist"></div>
-            <button type="button" id="cg-new-tab-btn" class="ios-glass-btn cg-tab-action-btn" title="New Tab" aria-label="New Tab">
+            <button type="button" id="cg-new-tab-btn" class="ios-glass-btn cg-tab-action-btn" title="New Workspace" aria-label="New Workspace">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
                     <path d="M12 5v14M5 12h14"/>
                 </svg>
@@ -214,8 +214,8 @@
                     <circle cx="11" cy="11" r="8"/>
                     <path d="m21 21-4.3-4.3"/>
                 </svg>
-                <input type="text" id="url-input" placeholder="Enter URL or Search..." aria-label="Address bar">
-                <button type="button" id="cg-go-btn" class="ios-glass-btn cg-go-btn" title="Go" aria-label="Navigate">
+                <input type="text" id="url-input" placeholder="Search catalog or enter resource reference..." aria-label="Library search bar">
+                <button type="button" id="cg-go-btn" class="ios-glass-btn cg-go-btn" title="Search" aria-label="Search">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14"/>
                         <path d="m12 5 7 7-7 7"/>
@@ -339,12 +339,12 @@
 
                 const titleSpan = document.createElement('span');
                 titleSpan.className = 'cg-tab-title';
-                titleSpan.textContent = tab.title || 'New Tab';
+                titleSpan.textContent = tab.title || 'Library Home';
 
                 const closeBtn = document.createElement('button');
                 closeBtn.type = 'button';
                 closeBtn.className = 'cg-tab-close';
-                closeBtn.setAttribute('aria-label', 'Close tab');
+                closeBtn.setAttribute('aria-label', 'Close workspace');
                 closeBtn.textContent = '×';
                 closeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();

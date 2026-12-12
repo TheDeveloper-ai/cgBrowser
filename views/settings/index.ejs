@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>cgBrowser — Settings</title>
+    <title>EduLibrary — Settings</title>
     <%- include('../parts/ios-theme') %>
     <style>
         body {
@@ -98,21 +98,21 @@
 
     <div class="settings-container ios-glass-panel">
         <div class="setting-item">
-            <label for="type">Proxy Engine</label>
+            <label for="type">Catalog Indexer</label>
             <select id="type">
-                <option value="ultraviolet">Ultraviolet</option>
-                <option value="scramjet">Scramjet</option>
+                <option value="ultraviolet">Standard Catalog (Index A)</option>
+                <option value="scramjet">Deep Archive (Index B)</option>
             </select>
         </div>
     </div>
 
     <div class="settings-container ios-glass-panel">
         <div class="setting-item">
-            <label for="search-engine">Search Engine</label>
+            <label for="search-engine">Reference Provider</label>
             <select id="search-engine">
-                <option value="https://www.google.com/search?q=">Google</option>
-                <option value="https://www.bing.com/search?q=">Bing</option>
-                <option value="https://search.brave.com/search?q=">Brave</option>
+                <option value="https://www.google.com/search?q=">Google Scholar / Web</option>
+                <option value="https://www.bing.com/search?q=">Bing Academic</option>
+                <option value="https://search.brave.com/search?q=">Brave Research</option>
                 <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
                 <option value="https://www.ecosia.org/search?q=">Ecosia</option>
             </select>
@@ -121,25 +121,25 @@
 
     <div class="settings-container ios-glass-panel">
         <div class="setting-item">
-            <label for="transport-type">Transport</label>
+            <label for="transport-type">Retrieval Channel</label>
             <select id="transport-type">
-                <option value="libcurl">Libcurl</option>
-                <option value="epoxy">Epoxy</option>
+                <option value="libcurl">Direct Stream</option>
+                <option value="epoxy">Encrypted Relay</option>
             </select>
         </div>
     </div>
 
     <div class="settings-container ios-glass-panel">
         <div class="setting-item">
-            <label for="wisp-server-type">Wisp Server</label>
+            <label for="wisp-server-type">Archive Mirror</label>
             <select id="wisp-server-type">
-                <option value="default">Default</option>
-                <option value="custom">Custom</option>
+                <option value="default">Default Campus Mirror</option>
+                <option value="custom">Custom Mirror</option>
             </select>
         </div>
         <div class="setting-item" id="custom-wisp-server-container" style="display: none;">
-            <label for="custom-wisp-server-input">Custom Wisp URL</label>
-            <input type="text" id="custom-wisp-server-input" placeholder="wss://your-custom-wisp-server.com/wisp/">
+            <label for="custom-wisp-server-input">Custom Mirror Endpoint</label>
+            <input type="text" id="custom-wisp-server-input" placeholder="wss://library-mirror.edu/catalog/">
         </div>
     </div>
 

@@ -600,7 +600,7 @@
         <div class="cg-loading-text">
             Loading<span class="cg-loading-dots"><span>.</span><span>.</span><span>.</span></span>
         </div>
-        <div class="cg-loading-target" id="cg-loading-target">Preparing secure route</div>
+        <div class="cg-loading-target" id="cg-loading-target">Searching library index</div>
         <div class="cg-loading-shimmer-bar"></div>
     </div>
 </div>
@@ -646,7 +646,7 @@
                         targetEl.textContent = targetText;
                     }
                 } else {
-                    targetEl.textContent = 'Connecting via proxy';
+                    targetEl.textContent = 'Fetching library resource';
                 }
             }
             if (overlay) {
@@ -670,7 +670,7 @@
         }
 
         function labelFromUrl(rawUrl) {
-            if (!rawUrl) return 'New Tab';
+            if (!rawUrl) return 'Library Home';
             try {
                 const u = new URL(rawUrl);
                 return u.hostname.replace(/^www\./, '') || rawUrl;
@@ -687,7 +687,7 @@
                 } catch {}
                 const initial = [{
                     id: genId(),
-                    title: 'New Tab',
+                    title: 'Library Home',
                     rawUrl: '',
                     encodedUrl: '',
                     proxyType: localStorage.getItem('proxy') || 'ultraviolet',
@@ -719,7 +719,7 @@
                 const tabs = this.getAll();
                 const newTab = {
                     id: genId(),
-                    title: 'New Tab',
+                    title: 'Library Home',
                     rawUrl: '',
                     encodedUrl: '',
                     proxyType: localStorage.getItem('proxy') || 'ultraviolet',
@@ -763,7 +763,7 @@
                 if (tabs.length === 0) {
                     const fresh = {
                         id: genId(),
-                        title: 'New Tab',
+                        title: 'Library Home',
                         rawUrl: '',
                         encodedUrl: '',
                         proxyType: localStorage.getItem('proxy') || 'ultraviolet',

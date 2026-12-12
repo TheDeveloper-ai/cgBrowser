@@ -62,6 +62,10 @@ app.get("/", (req, res) => {
     res.render("index", {_venus});
 });
 
+app.get("/index.html", (req, res) => {
+    res.sendFile(join(__dirname, "index.html"));
+});
+
 app.get("/settings", (req, res) => {
     res.render("settings/index");
 });
