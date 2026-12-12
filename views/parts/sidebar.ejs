@@ -1,0 +1,121 @@
+<div class="sidebar ios-glass-panel">
+    <h3 class="sidebar-brand">cgBrowser</h3>
+    <div class="sidebar-links-container">
+        <a href="/settings/" id="settings-main-link" class="sidebar-item ios-glass-btn">Main</a>
+        <a href="/settings/styles" id="settings-styles-link" class="sidebar-item ios-glass-btn">Style</a>
+        <a href="/settings/misc" id="settings-misc-link" class="sidebar-item ios-glass-btn">Misc</a>
+    </div>
+    <div class="social-buttons">
+        <a href="https://discord.gg/NXBjMGHWPw" target="_blank" class="social-button ios-glass-btn ios-glass-icon-btn" aria-label="Discord">
+            <img src="/assets/svg/discord.svg" alt="Discord" class="sidebar-icon discord-icon">
+        </a>
+        <a href="https://github.com/Xylara/Xylara" target="_blank" class="social-button ios-glass-btn ios-glass-icon-btn" aria-label="GitHub">
+            <img src="/assets/svg/github.svg" alt="GitHub" class="sidebar-icon github-icon">
+        </a>
+    </div>
+</div>
+
+<style>
+    .sidebar {
+        width: 210px;
+        padding: 20px 14px;
+        position: fixed;
+        height: calc(100% - 24px);
+        left: 12px;
+        top: 12px;
+        border-radius: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 20px;
+        z-index: 900;
+        animation: cgSidebarEnter 0.55s var(--cg-spring) both;
+    }
+
+    @keyframes cgSidebarEnter {
+        0% { opacity: 0; transform: translateX(-20px); }
+        100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .sidebar-brand {
+        margin: 4px 0 6px;
+        font-family: var(--cg-font-display);
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        background: linear-gradient(120deg, #7dd3fc 0%, #ffffff 55%, #99f6e4 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .sidebar-links-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sidebar-item {
+        width: 100%;
+        justify-content: center;
+        border-radius: 18px;
+        padding: 10px 14px;
+    }
+
+    .sidebar-item.active {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.16) 100%);
+        border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .social-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: auto;
+    }
+
+    .sidebar-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    @media (max-width: 720px) {
+        .sidebar {
+            position: relative;
+            width: calc(100% - 24px);
+            height: auto;
+            left: 0;
+            top: 0;
+            margin: 76px 12px 12px;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 14px 16px;
+        }
+        .sidebar-links-container {
+            width: auto;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        .sidebar-item {
+            width: auto;
+        }
+        .social-buttons {
+            margin-top: 0;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const currentPath = window.location.pathname;
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+
+        sidebarItems.forEach(item => {
+            if (item.getAttribute('href') === currentPath || (item.getAttribute('href') === '/settings/' && currentPath === '/settings')) {
+                item.classList.add('active');
+            }
+        });
+    });
+</script>

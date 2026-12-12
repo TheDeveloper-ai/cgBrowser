@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cgBrowser — Misc Settings</title>
+    <%- include('../parts/ios-theme') %>
+    <style>
+        body {
+            display: flex;
+            margin-left: 230px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 88px 24px 40px;
+            gap: 18px;
+        }
+
+        .settings-container {
+            padding: 22px 26px;
+            border-radius: 26px;
+            width: 100%;
+            max-width: 620px;
+            animation: cgCardRise 0.5s var(--cg-spring) both;
+        }
+
+        @keyframes cgCardRise {
+            0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .setting-item label {
+            font-size: 15px;
+            font-weight: 500;
+            color: rgba(248, 250, 252, 0.9);
+        }
+
+        @media (max-width: 720px) {
+            body {
+                margin-left: 0;
+                padding: 16px 16px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../parts/topbar') %>
+    <%- include('../parts/sidebar') %>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label>Honestly idk what to even add here</label>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.applyCgBackground();
+        });
+    </script>
+</body>
+</html>

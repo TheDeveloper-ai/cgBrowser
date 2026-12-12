@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cgBrowser — Settings</title>
+    <%- include('../parts/ios-theme') %>
+    <style>
+        body {
+            display: flex;
+            margin-left: 230px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 88px 24px 40px;
+            gap: 18px;
+        }
+
+        .settings-container {
+            padding: 22px 26px;
+            border-radius: 26px;
+            width: 100%;
+            max-width: 620px;
+            animation: cgCardRise 0.5s var(--cg-spring) backwards;
+        }
+
+        .settings-container:nth-of-type(1) { animation-delay: 0.05s; }
+        .settings-container:nth-of-type(2) { animation-delay: 0.1s; }
+        .settings-container:nth-of-type(3) { animation-delay: 0.15s; }
+        .settings-container:nth-of-type(4) { animation-delay: 0.2s; }
+
+        @keyframes cgCardRise {
+            0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .setting-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-item label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .setting-item select,
+        .setting-item input {
+            min-height: 44px;
+            padding: 8px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(18px);
+            color: #ffffff;
+            font-family: var(--cg-font-body);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.25s var(--cg-spring);
+        }
+
+        .setting-item select {
+            cursor: pointer;
+        }
+
+        .setting-item select:hover,
+        .setting-item input:focus {
+            border-color: rgba(125, 211, 252, 0.72);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .setting-item select option {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+
+        @media (max-width: 720px) {
+            body {
+                margin-left: 0;
+                padding: 16px 16px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../parts/topbar') %>
+    <%- include('../parts/sidebar') %>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label for="type">Proxy Engine</label>
+            <select id="type">
+                <option value="ultraviolet">Ultraviolet</option>
+                <option value="scramjet">Scramjet</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label for="search-engine">Search Engine</label>
+            <select id="search-engine">
+                <option value="https://www.google.com/search?q=">Google</option>
+                <option value="https://www.bing.com/search?q=">Bing</option>
+                <option value="https://search.brave.com/search?q=">Brave</option>
+                <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+                <option value="https://www.ecosia.org/search?q=">Ecosia</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label for="transport-type">Transport</label>
+            <select id="transport-type">
+                <option value="libcurl">Libcurl</option>
+                <option value="epoxy">Epoxy</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label for="wisp-server-type">Wisp Server</label>
+            <select id="wisp-server-type">
+                <option value="default">Default</option>
+                <option value="custom">Custom</option>
+            </select>
+        </div>
+        <div class="setting-item" id="custom-wisp-server-container" style="display: none;">
+            <label for="custom-wisp-server-input">Custom Wisp URL</label>
+            <input type="text" id="custom-wisp-server-input" placeholder="wss://your-custom-wisp-server.com/wisp/">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.applyCgBackground();
+
+            const proxyTypeSelect = document.getElementById('type');
+            if (!localStorage.getItem('proxy')) localStorage.setItem('proxy', 'ultraviolet');
+            proxyTypeSelect.value = localStorage.getItem('proxy');
+            proxyTypeSelect.addEventListener('change', (event) => {
+                localStorage.setItem('proxy', event.target.value);
+            });
+
+            const searchEngineSelect = document.getElementById('search-engine');
+            if (!localStorage.getItem('search')) localStorage.setItem('search', 'https://www.google.com/search?q=');
+            searchEngineSelect.value = localStorage.getItem('search');
+            searchEngineSelect.addEventListener('change', (event) => {
+                localStorage.setItem('search', event.target.value);
+            });
+
+            const transportTypeSelect = document.getElementById('transport-type');
+            if (!localStorage.getItem('transport')) localStorage.setItem('transport', 'libcurl');
+            transportTypeSelect.value = localStorage.getItem('transport');
+            transportTypeSelect.addEventListener('change', (event) => {
+                localStorage.setItem('transport', event.target.value);
+            });
+
+            const wispServerTypeSelect = document.getElementById('wisp-server-type');
+            const customWispServerContainer = document.getElementById('custom-wisp-server-container');
+            const customWispServerInput = document.getElementById('custom-wisp-server-input');
+            const defaultWispUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/wisp/`;
+
+            if (!localStorage.getItem('wisp')) localStorage.setItem('wisp', defaultWispUrl);
+
+            const currentWispUrl = localStorage.getItem('wisp');
+            if (currentWispUrl === defaultWispUrl) {
+                wispServerTypeSelect.value = 'default';
+                customWispServerInput.value = '';
+            } else {
+                wispServerTypeSelect.value = 'custom';
+                customWispServerInput.value = currentWispUrl;
+            }
+
+            const updateWispServerVisibility = () => {
+                customWispServerContainer.style.display = wispServerTypeSelect.value === 'custom' ? 'flex' : 'none';
+            };
+
+            updateWispServerVisibility();
+
+            wispServerTypeSelect.addEventListener('change', (event) => {
+                const selectedType = event.target.value;
+                if (selectedType === 'default') {
+                    localStorage.setItem('wisp-server-type', 'default');
+                    localStorage.setItem('wisp', defaultWispUrl);
+                } else {
+                    localStorage.setItem('wisp-server-type', 'custom');
+                    localStorage.setItem('wisp', customWispServerInput.value);
+                }
+                updateWispServerVisibility();
+            });
+
+            customWispServerInput.addEventListener('input', (event) => {
+                if (wispServerTypeSelect.value === 'custom') {
+                    localStorage.setItem('wisp', event.target.value);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

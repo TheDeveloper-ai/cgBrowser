@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/baremux/index.js"></script>
+    <script src="/epoxy/index.mjs" type="module"></script>
+    <script src="/uv/uv.bundle.js"></script>
+    <script src="/uv/uv.config.js"></script>
+    <script src="/scram/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+    <title>cgBrowser</title>
+
+    <%- include('parts/ios-theme') %>
+
+    <style>
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* === iOS Glass Browser Top Chrome === */
+        .cg-browser-chrome {
+            position: relative;
+            z-index: 1100;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: linear-gradient(180deg, rgba(8, 17, 42, 0.72) 0%, rgba(8, 17, 42, 0.45) 100%);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+            animation: cgChromeSlide 0.45s var(--cg-spring) both;
+        }
+
+        @keyframes cgChromeSlide {
+            0% { opacity: 0; transform: translateY(-16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .cg-chrome-tabs-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .cg-brand-mini {
+            font-family: var(--cg-font-display);
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            padding: 0 8px 0 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            background: linear-gradient(120deg, #7dd3fc 0%, #ffffff 60%, #99f6e4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .cg-chrome-nav-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .cg-nav-btn {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            min-height: 38px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .cg-omnibox {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 6px 4px 16px;
+            border-radius: 9999px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42);
+            transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.28s var(--cg-spring);
+        }
+
+        .cg-omnibox:focus-within {
+            border-color: rgba(125, 211, 252, 0.78);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.58), 0 8px 24px rgba(14, 165, 233, 0.22);
+            transform: scale(1.006);
+        }
+
+        #url-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            outline: none;
+            font-family: var(--cg-font-body);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 4px;
+        }
+
+        #url-input::placeholder {
+            color: rgba(226, 232, 240, 0.6);
+        }
+
+        .cg-go-btn {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            min-height: 34px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        /* === Multi-Tab Iframe Stage === */
+        #frames-stage {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            background: rgba(5, 10, 24, 0.35);
+        }
+
+        .cg-tab-frame {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.985);
+            transition: opacity 0.26s var(--cg-smooth), transform 0.32s var(--cg-spring);
+        }
+
+        .cg-tab-frame.is-active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        @media (max-width: 640px) {
+            .cg-brand-mini {
+                display: none;
+            }
+            .cg-browser-chrome {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="cg-browser-chrome">
+        <div class="cg-chrome-tabs-row">
+            <span class="cg-brand-mini">cgBrowser</span>
+            <div class="cg-tabs-scroll" id="cg-tabs-scroll" role="tablist"></div>
+            <button type="button" id="cg-new-tab-btn" class="ios-glass-btn cg-tab-action-btn" title="New Tab" aria-label="New Tab">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+            </button>
+            <a href="/settings" class="ios-glass-btn cg-tab-action-btn" title="Settings" aria-label="Settings">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="cg-chrome-nav-row">
+            <button type="button" id="cg-back-btn" class="ios-glass-btn cg-nav-btn" title="Back" aria-label="Back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+            </button>
+            <button type="button" id="cg-forward-btn" class="ios-glass-btn cg-nav-btn" title="Forward" aria-label="Forward">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6"/>
+                </svg>
+            </button>
+            <button type="button" id="cg-reload-btn" class="ios-glass-btn cg-nav-btn" title="Reload" aria-label="Reload">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                    <path d="M21 3v6h-6"/>
+                </svg>
+            </button>
+            <button type="button" id="cg-home-btn" class="ios-glass-btn cg-nav-btn" title="Home" aria-label="Home">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5 12 3l9 7.5"/>
+                    <path d="M5 9.5V20h5v-6h4v6h5V9.5"/>
+                </svg>
+            </button>
+
+            <div class="cg-omnibox">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(226,232,240,0.75)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" id="url-input" placeholder="Enter URL or Search..." aria-label="Address bar">
+                <button type="button" id="cg-go-btn" class="ios-glass-btn cg-go-btn" title="Go" aria-label="Navigate">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="frames-stage"></main>
+
+    <script>
+        const stageEl = document.getElementById("frames-stage");
+        const input = document.getElementById("url-input");
+
+        let scramjetController = null;
+        let loadingTimer = null;
+        const tabIframes = new Map();
+        const scramjetFrames = new Map();
+
+        function startProxyLoading(label) {
+            if (loadingTimer) clearTimeout(loadingTimer);
+            window.cgShowLoading(label);
+            // Safety fallback so streaming/long-polling sites never stay blocked behind overlay
+            loadingTimer = setTimeout(() => {
+                window.cgHideLoading();
+            }, 4200);
+        }
+
+        function stopProxyLoading() {
+            if (loadingTimer) {
+                clearTimeout(loadingTimer);
+                loadingTimer = null;
+            }
+            setTimeout(() => {
+                window.cgHideLoading();
+            }, 220);
+        }
+
+        function getOrCreateTabIframe(tab) {
+            if (tabIframes.has(tab.id)) {
+                return tabIframes.get(tab.id);
+            }
+            const iframe = document.createElement("iframe");
+            iframe.className = "cg-tab-frame";
+            iframe.dataset.tabId = tab.id;
+            iframe.addEventListener("load", () => {
+                if (window.cgTabs.getActiveId() === tab.id) {
+                    stopProxyLoading();
+                }
+            });
+            stageEl.appendChild(iframe);
+            tabIframes.set(tab.id, iframe);
+            return iframe;
+        }
+
+        function showTabIframe(tabId) {
+            tabIframes.forEach((iframe, id) => {
+                if (id === tabId) {
+                    iframe.classList.add("is-active");
+                } else {
+                    iframe.classList.remove("is-active");
+                }
+            });
+        }
+
+        function loadTabContent(tab) {
+            const iframe = getOrCreateTabIframe(tab);
+            showTabIframe(tab.id);
+
+            const proxyType = tab.proxyType || localStorage.getItem('proxy') || 'ultraviolet';
+            const displayUrl = tab.rawUrl || tab.encodedUrl || '';
+            if (displayUrl) input.value = displayUrl;
+
+            if (proxyType === 'scramjet') {
+                const target = (tab.rawUrl && tab.rawUrl.startsWith('http')) ? tab.rawUrl : "https://example.com";
+                startProxyLoading(target);
+                if (scramjetController) {
+                    let sjFrame = scramjetFrames.get(tab.id);
+                    if (!sjFrame) {
+                        sjFrame = scramjetController.createFrame(iframe);
+                        scramjetFrames.set(tab.id, sjFrame);
+                    }
+                    sjFrame.go(target);
+                } else {
+                    console.error("Scramjet controller not initialized yet.");
+                    stopProxyLoading();
+                }
+            } else {
+                const encoded = tab.encodedUrl && tab.encodedUrl.startsWith(__uv$config.prefix)
+                    ? tab.encodedUrl
+                    : (__uv$config.prefix + __uv$config.encodeUrl(tab.rawUrl || "https://example.com"));
+                startProxyLoading(tab.rawUrl || encoded);
+                iframe.src = encoded;
+            }
+        }
+
+        function renderSearchTabs() {
+            const scrollEl = document.getElementById('cg-tabs-scroll');
+            if (!scrollEl || !window.cgTabs) return;
+            const tabs = window.cgTabs.getAll();
+            const activeId = window.cgTabs.getActiveId();
+            scrollEl.innerHTML = '';
+
+            tabs.forEach((tab) => {
+                const tabBtn = document.createElement('div');
+                tabBtn.className = 'cg-tab-item' + (tab.id === activeId ? ' active' : '');
+                tabBtn.setAttribute('role', 'tab');
+                tabBtn.setAttribute('aria-selected', tab.id === activeId ? 'true' : 'false');
+                tabBtn.title = tab.rawUrl || tab.title;
+
+                const globe = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                globe.setAttribute('viewBox', '0 0 24 24');
+                globe.setAttribute('fill', 'none');
+                globe.setAttribute('stroke', 'currentColor');
+                globe.setAttribute('stroke-width', '2');
+                globe.classList.add('cg-tab-globe');
+                globe.innerHTML = tab.isHome
+                    ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 7v11h-5v-6H9v6H4V10l8-7z"/>'
+                    : '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';
+
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'cg-tab-title';
+                titleSpan.textContent = tab.title || 'New Tab';
+
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'cg-tab-close';
+                closeBtn.setAttribute('aria-label', 'Close tab');
+                closeBtn.textContent = '×';
+                closeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    tabBtn.classList.add('closing');
+                    setTimeout(() => {
+                        const existingIframe = tabIframes.get(tab.id);
+                        if (existingIframe) {
+                            existingIframe.remove();
+                            tabIframes.delete(tab.id);
+                            scramjetFrames.delete(tab.id);
+                        }
+                        const { nextTab } = window.cgTabs.closeTab(tab.id);
+                        if (!nextTab || nextTab.isHome) {
+                            window.location.href = '/';
+                        } else {
+                            renderSearchTabs();
+                            if (tabIframes.has(nextTab.id)) {
+                                showTabIframe(nextTab.id);
+                                input.value = nextTab.rawUrl || nextTab.encodedUrl || '';
+                            } else {
+                                loadTabContent(nextTab);
+                            }
+                        }
+                    }, 180);
+                });
+
+                tabBtn.addEventListener('click', () => {
+                    window.cgTabs.setActive(tab.id);
+                    if (tab.isHome) {
+                        window.location.href = '/';
+                        return;
+                    }
+                    localStorage.setItem('url', tab.proxyType === 'scramjet' ? tab.rawUrl : tab.encodedUrl);
+                    localStorage.setItem('proxy', tab.proxyType || 'ultraviolet');
+                    renderSearchTabs();
+                    if (tabIframes.has(tab.id)) {
+                        showTabIframe(tab.id);
+                        input.value = tab.rawUrl || tab.encodedUrl || '';
+                    } else {
+                        loadTabContent(tab);
+                    }
+                });
+
+                tabBtn.appendChild(globe);
+                tabBtn.appendChild(titleSpan);
+                tabBtn.appendChild(closeBtn);
+                scrollEl.appendChild(tabBtn);
+            });
+        }
+
+        async function handleNavigation(query) {
+            let url = query.trim();
+            if (!url) return;
+
+            if (!url.includes('.') || url.includes(' ')) {
+                url = (localStorage.getItem('search') || 'https://www.google.com/search?q=') + encodeURIComponent(query.trim());
+            } else {
+                if (!url.startsWith('http')) url = 'https://' + url;
+            }
+
+            const proxyType = localStorage.getItem('proxy') || 'ultraviolet';
+            const activeTab = window.cgTabs.getActive();
+            const encoded = proxyType === 'ultraviolet'
+                ? (__uv$config.prefix + __uv$config.encodeUrl(url))
+                : url;
+
+            window.cgTabs.updateTabUrl(activeTab.id, url, encoded, proxyType);
+            localStorage.setItem("url", encoded);
+            localStorage.setItem("proxy", proxyType);
+            renderSearchTabs();
+
+            const iframe = getOrCreateTabIframe(activeTab);
+            showTabIframe(activeTab.id);
+            startProxyLoading(url);
+
+            if (proxyType === 'ultraviolet') {
+                iframe.src = encoded;
+            } else {
+                let sjFrame = scramjetFrames.get(activeTab.id);
+                if (!sjFrame && scramjetController) {
+                    sjFrame = scramjetController.createFrame(iframe);
+                    scramjetFrames.set(activeTab.id, sjFrame);
+                }
+                if (sjFrame) {
+                    sjFrame.go(url);
+                } else {
+                    console.error("Scramjet frame not initialized yet.");
+                    stopProxyLoading();
+                }
+            }
+            input.value = url;
+            input.blur();
+        }
+
+        async function init() {
+            const savedUrl = localStorage.getItem("url");
+            const proxyType = localStorage.getItem('proxy') || 'ultraviolet';
+            let activeTab = window.cgTabs.getActive();
+
+            if (savedUrl && (!activeTab || activeTab.isHome)) {
+                const rawUrl = (proxyType === 'ultraviolet' && savedUrl.startsWith(__uv$config.prefix))
+                    ? __uv$config.decodeUrl(savedUrl.slice(__uv$config.prefix.length))
+                    : savedUrl;
+                window.cgTabs.updateTabUrl(activeTab.id, rawUrl, savedUrl, proxyType);
+                activeTab = window.cgTabs.getActive();
+            }
+
+            renderSearchTabs();
+            startProxyLoading(activeTab.rawUrl || savedUrl || 'Connecting...');
+
+            if ('serviceWorker' in navigator) {
+                try {
+                    await navigator.serviceWorker.register("/sw.js");
+                    await navigator.serviceWorker.ready;
+                } catch (err) {
+                    console.error("SW Registration error:", err);
+                }
+            }
+
+            try {
+                const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+                const wispUrl = localStorage.getItem("wisp") || ((location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/");
+                const transport = localStorage.getItem("transport") || "libcurl";
+                const transportPath = transport === "epoxy" ? "/epoxy/index.mjs" : "/libcurl/index.mjs";
+
+                if (await connection.getTransport() !== transportPath) {
+                    await connection.setTransport(transportPath, [{ wisp: wispUrl }]);
+                }
+            } catch (err) {
+                console.error("BareMux init error:", err);
+            }
+
+            try {
+                await navigator.serviceWorker.ready;
+                const serviceworker = navigator.serviceWorker.controller ?? (await navigator.serviceWorker.ready).active;
+                let wispUrl = localStorage.getItem("wisp") || ((location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/");
+
+                let EpoxyTransport;
+                if (self.EpoxyTransport) {
+                    EpoxyTransport = self.EpoxyTransport.EpoxyTransport || self.EpoxyTransport.default || self.EpoxyTransport;
+                } else {
+                    const epoxyModule = await import('/epoxy/index.mjs');
+                    EpoxyTransport = epoxyModule.EpoxyTransport || epoxyModule.default;
+                }
+
+                const transport = new EpoxyTransport({ wisp: wispUrl });
+                await transport.init();
+
+                const { Controller } = $scramjetController;
+                const { defaultConfig } = $scramjet;
+
+                scramjetController = new Controller({
+                    serviceworker,
+                    transport,
+                    scramjetConfig: defaultConfig
+                });
+
+                await scramjetController.wait();
+                window.sj = scramjetController;
+            } catch (error) {
+                console.error("Scramjet init error in search page:", error);
+            }
+
+            if (activeTab && (activeTab.rawUrl || activeTab.encodedUrl || savedUrl)) {
+                loadTabContent(activeTab);
+            } else {
+                stopProxyLoading();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            window.applyCgBackground();
+            init();
+
+            document.getElementById('cg-new-tab-btn').addEventListener('click', () => {
+                window.cgTabs.createHomeTab();
+                window.location.href = '/';
+            });
+
+            document.getElementById('cg-home-btn').addEventListener('click', () => {
+                window.cgTabs.ensureHomeActive();
+                window.location.href = '/';
+            });
+
+            document.getElementById('cg-go-btn').addEventListener('click', () => {
+                handleNavigation(input.value);
+            });
+
+            document.getElementById('cg-back-btn').addEventListener('click', () => {
+                const active = window.cgTabs.getActive();
+                if (!active) return;
+                const sjFrame = scramjetFrames.get(active.id);
+                if (sjFrame) {
+                    sjFrame.back();
+                } else {
+                    const iframe = tabIframes.get(active.id);
+                    try { iframe?.contentWindow?.history.back(); } catch {}
+                }
+            });
+
+            document.getElementById('cg-forward-btn').addEventListener('click', () => {
+                const active = window.cgTabs.getActive();
+                if (!active) return;
+                const sjFrame = scramjetFrames.get(active.id);
+                if (sjFrame) {
+                    sjFrame.forward();
+                } else {
+                    const iframe = tabIframes.get(active.id);
+                    try { iframe?.contentWindow?.history.forward(); } catch {}
+                }
+            });
+
+            document.getElementById('cg-reload-btn').addEventListener('click', () => {
+                const active = window.cgTabs.getActive();
+                if (!active) return;
+                startProxyLoading(active.rawUrl || 'Reloading');
+                const sjFrame = scramjetFrames.get(active.id);
+                if (sjFrame) {
+                    sjFrame.reload();
+                } else {
+                    const iframe = tabIframes.get(active.id);
+                    if (iframe) {
+                        try {
+                            iframe.contentWindow.location.reload();
+                        } catch {
+                            iframe.src = iframe.src;
+                        }
+                    }
+                }
+            });
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleNavigation(input.value);
+        });
+    </script>
+</body>
+</html>

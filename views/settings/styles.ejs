@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cgBrowser — Style Settings</title>
+    <%- include('../parts/ios-theme') %>
+    <style>
+        body {
+            display: flex;
+            margin-left: 230px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 88px 24px 40px;
+            gap: 18px;
+        }
+
+        .settings-container {
+            padding: 22px 26px;
+            border-radius: 26px;
+            width: 100%;
+            max-width: 620px;
+            animation: cgCardRise 0.5s var(--cg-spring) backwards;
+        }
+
+        .settings-container:nth-of-type(2) { animation-delay: 0.08s; }
+
+        @keyframes cgCardRise {
+            0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .setting-item label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .setting-item select {
+            min-height: 44px;
+            padding: 8px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(18px);
+            color: #ffffff;
+            font-family: var(--cg-font-body);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .setting-item select:hover {
+            border-color: rgba(125, 211, 252, 0.72);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .setting-item select option {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+
+        @media (max-width: 720px) {
+            body {
+                margin-left: 0;
+                padding: 16px 16px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../parts/topbar') %>
+    <%- include('../parts/sidebar') %>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label for="background-image">Background Theme</label>
+            <select id="background-image">
+                <option value="ios27">iOS 27 Animated (Default)</option>
+                <option value="/assets/backgrounds/foggy-forest.png">Foggy Forest</option>
+                <option value="/assets/backgrounds/end-of-the-world.png">End of the World</option>
+                <option value="/assets/backgrounds/floating-tree.png">Floating Tree</option>
+                <option value="/assets/backgrounds/stormy-rocket.png">Stormy Rocket</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="settings-container ios-glass-panel">
+        <div class="setting-item">
+            <label for="font-family">Font Family</label>
+            <select id="font-family">
+                <option value="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif">iOS Rounded / Jakarta (Default)</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Times New Roman, serif">Times New Roman</option>
+                <option value="Courier New, monospace">Courier New</option>
+                <option value="Lucida Console, monospace">Lucida Console</option>
+            </select>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userSelected = localStorage.getItem('bg_user_selected') === '1';
+            let bg = userSelected ? (localStorage.getItem('bg') || 'ios27') : 'ios27';
+            const backgroundImageSelect = document.getElementById('background-image');
+            backgroundImageSelect.value = bg;
+            window.applyCgBackground(bg);
+
+            backgroundImageSelect.addEventListener('change', (event) => {
+                const selectedBg = event.target.value;
+                localStorage.setItem('bg', selectedBg);
+                localStorage.setItem('bg_user_selected', selectedBg === 'ios27' ? '0' : '1');
+                window.applyCgBackground(selectedBg);
+            });
+
+            const defaultFont = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+            let font = localStorage.getItem('font') || defaultFont;
+            const fontFamilySelect = document.getElementById('font-family');
+            if ([...fontFamilySelect.options].some(o => o.value === font)) {
+                fontFamilySelect.value = font;
+            }
+            document.body.style.fontFamily = font;
+
+            fontFamilySelect.addEventListener('change', (event) => {
+                const selectedFont = event.target.value;
+                localStorage.setItem('font', selectedFont);
+                document.body.style.fontFamily = selectedFont;
+            });
+        });
+    </script>
+</body>
+</html>
